@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkyLine – Group 18 flight reservations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<header class="nav">
+  <a href="#flights" class="logo" aria-label="SkyLine home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 3 3 10.5l7.5 2.5L13 21z"/><path d="M21 3 10.5 13"/></svg>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#flights" data-nav="flights">Flights</a>
+    <a href="#trips" data-nav="trips">Trips</a>
+    <a href="#deals" data-nav="deals">Deals</a>
+    <a href="#explore" data-nav="explore">Explore</a>
+  </nav>
+  <div class="nav-actions">
+    <a href="#flights" class="icon-btn" id="navSearch" aria-label="Search flights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </a>
+    <div class="menu-wrap">
+      <button type="button" class="icon-btn" id="userBtn" aria-label="Account" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>
+      </button>
+      <div class="menu glass" id="userMenu" hidden>
+        <p class="menu-name" id="menuName"></p>
+        <p class="menu-email" id="menuEmail"></p>
+        <a href="#trips">My bookings</a>
+        <a href="#admin-flights" id="menuAdmin" hidden>SkyLine Admin</a>
+        <button type="button" id="signOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== SIGN IN (AUTH-1) ===================== -->
+  <section id="view-login" class="view auth" hidden>
+    <div class="auth-card glass">
+      <div>
+        <h1>Sign in</h1>
+        <p class="intro">Access your trips and bookings.</p>
+      </div>
+      <form id="signinForm" novalidate>
+        <div class="field">
+          <label for="si-email">Email</label>
+          <input id="si-email" type="email" autocomplete="username" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="si-password">Password</label>
+          <input id="si-password" type="password" autocomplete="current-password" placeholder="Password">
+        </div>
+        <p id="si-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+      <p class="auth-switch">New here? <a class="link" href="#register">Create an account</a></p>
+      <details class="demo">
+        <summary>Test accounts for the demo</summary>
+        <dl>
+          <dt>Traveler</dt><dd>traveler@test.com / test123</dd>
+          <dt>Staff</dt><dd>staff@test.com / staff123</dd>
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== CREATE ACCOUNT ===================== -->
+  <section id="view-register" class="view auth" hidden>
+    <div class="auth-card glass">
+      <div>
+        <h1>Create account</h1>
+        <p class="intro">Search flights, pick seats and keep your trips in one place.</p>
+      </div>
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="rg-name">Full name</label>
+          <input id="rg-name" type="text" autocomplete="name" placeholder="Jordan Lee">
+        </div>
+        <div class="field">
+          <label for="rg-email">Email</label>
+          <input id="rg-email" type="email" autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="rg-password">Password</label>
+          <input id="rg-password" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+        </div>
+        <div class="field">
+          <label for="rg-confirm">Confirm password</label>
+          <input id="rg-confirm" type="password" autocomplete="new-password" placeholder="Type it again">
+        </div>
+        <div id="rg-error" class="form-error" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a class="link" href="#login">Sign in</a></p>
+    </div>
+  </section>
+
+  <!-- ===================== HOME + SEARCH (UI-1) ===================== -->
+  <section id="view-flights" class="view page" hidden>
+    <div class="hero">
+      <div class="globe" aria-hidden="true"><span class="orbit"></span><span class="planet"></span></div>
+      <p class="eyebrow">Next destination</p>
+      <h1 class="hero-title">Where to next?</h1>
+      <form id="searchForm" class="search-card glass" novalidate>
+        <div class="route-row">
+          <div class="field">
+            <label for="s-origin">From</label>
+            <select id="s-origin"><option value="">Choose</option></select>
+          </div>
+          <button type="button" class="swap" id="swap" aria-label="Swap departure and destination">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h12l-3-3M17 16H5l3 3"/></svg>
+          </button>
+          <div class="field">
+            <label for="s-dest">To</label>
+            <select id="s-dest"><option value="">Choose</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-date">Depart</label>
+          <input id="s-date" type="date">
+        </div>
+        <p id="s-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Search flights</button>
+      </form>
+    </div>
+
+    <section id="results" aria-labelledby="resultsTitle" hidden>
+      <div class="section-head">
+        <div>
+          <h2 id="resultsTitle"></h2>
+          <p class="muted" id="resultsSub"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="clearResults">Clear search</button>
+      </div>
+      <p class="visually-hidden" id="resultsStatus" aria-live="polite"></p>
+      <div id="resultsList" class="flight-list" style="margin-top:1rem"></div>
+    </section>
+
+    <section id="popular" aria-labelledby="popularTitle">
+      <h2 id="popularTitle" style="font-size:1.25rem;letter-spacing:0;margin-bottom:.75rem">Popular right now</h2>
+      <div class="popular-row" id="popularRow"></div>
+    </section>
+  </section>
+
+  <!-- ===================== EXPLORE ===================== -->
+  <section id="view-explore" class="view page page-narrow" hidden>
+    <div>
+      <h1>Explore flights</h1>
+      <p class="muted" id="exploreSub" style="margin-top:.5rem"></p>
+    </div>
+    <div id="exploreList" class="flight-list"></div>
+  </section>
+
+  <!-- ===================== FLIGHT DETAILS (FLT-2) ===================== -->
+  <section id="view-details" class="view page page-narrow" hidden></section>
+
+  <!-- ===================== SEATS (BOOK-1) ===================== -->
+  <section id="view-seats" class="view page" hidden></section>
+
+  <!-- ===================== TRIPS (UI-2) ===================== -->
+  <section id="view-trips" class="view page page-narrow" hidden>
+    <h1>My bookings</h1>
+    <div class="tabs" role="tablist" aria-label="Booking groups">
+      <button type="button" class="tab" role="tab" data-tab="upcoming" aria-selected="true">Upcoming<span class="count" id="count-upcoming"></span></button>
+      <button type="button" class="tab" role="tab" data-tab="past" aria-selected="false">Past<span class="count" id="count-past"></span></button>
+      <button type="button" class="tab" role="tab" data-tab="cancelled" aria-selected="false">Cancelled<span class="count" id="count-cancelled"></span></button>
+    </div>
+    <div id="tripList" class="flight-list" role="tabpanel"></div>
+  </section>
+
+  <!-- ===================== RESERVATION DETAILS (BOOK-3) ===================== -->
+  <section id="view-booking" class="view page page-narrow" hidden></section>
+
+  <!-- ===================== SKYLINE ADMIN (staff) ===================== -->
+  <section id="view-admin" class="view page" hidden>
+    <div class="admin">
+      <aside class="sidebar glass">
+        <p class="sidebar-title">SkyLine Admin</p>
+        <nav aria-label="Admin">
+          <a href="#admin-flights" data-admin="flights">Flights</a>
+          <a href="#admin-bookings" data-admin="bookings">Bookings</a>
+          <a href="#admin-reports" data-admin="reports">Reports</a>
+          <a href="#admin-users" data-admin="users">Users</a>
+        </nav>
+      </aside>
+      <div class="admin-main">
+        <!-- FLT-1 -->
+        <section id="admin-flights" hidden>
+          <div class="section-head">
+            <div>
+              <h1>Flights</h1>
+              <p class="muted" id="adminFlightsSub" style="margin-top:.4rem"></p>
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+              <button type="button" class="btn btn-ghost" id="resetData">Reset demo data</button>
+              <button type="button" class="btn btn-primary" id="addFlight">Add flight</button>
+            </div>
+          </div>
+          <div class="table-card glass" style="margin-top:1.5rem">
+            <table class="table">
+              <thead><tr><th scope="col">Flight</th><th scope="col">Route</th><th scope="col">Departs</th><th scope="col" class="num">Price</th><th scope="col" class="num">Seats left</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Edit</span></th></tr></thead>
+              <tbody id="adminFlightRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- REP-1 -->
+        <section id="admin-bookings" hidden>
+          <div>
+            <h1>Passenger lists</h1>
+            <p class="muted" style="margin-top:.4rem">Confirmed passengers for one flight. Cancelled bookings are left out.</p>
+          </div>
+          <div class="filters" style="margin-top:1.25rem">
+            <div class="field" style="flex:1 1 22rem;max-width:30rem">
+              <label for="paxFlight">Flight</label>
+              <select id="paxFlight"></select>
+            </div>
+            <a class="btn btn-ghost" id="paxExport" href="#" download>Export CSV</a>
+          </div>
+          <div id="paxSummary" class="stat-grid" style="margin-top:1rem"></div>
+          <div id="paxTable" style="margin-top:1rem"></div>
+        </section>
+
+        <!-- REP-2 -->
+        <section id="admin-reports" hidden>
+          <div>
+            <h1>Reports</h1>
+            <p class="muted" id="reportFilterText" style="margin-top:.4rem"></p>
+          </div>
+          <div class="filters" style="margin-top:1.25rem">
+            <div class="field"><label for="rp-from">Departing from</label><input id="rp-from" type="date"></div>
+            <div class="field"><label for="rp-to">Departing to</label><input id="rp-to" type="date"></div>
+            <button type="button" class="btn btn-ghost" id="rp-clear">All dates</button>
+            <a class="btn btn-ghost" id="rpExport" href="#" download>Export CSV</a>
+          </div>
+          <div id="reportBody" style="display:flex;flex-direction:column;gap:1rem;margin-top:1rem"></div>
+        </section>
+
+        <section id="admin-users" hidden>
+          <div>
+            <h1>Users</h1>
+            <p class="muted" style="margin-top:.4rem">Accounts that can sign in. Passwords are stored only as salted hashes.</p>
+          </div>
+          <div class="table-card glass" style="margin-top:1.5rem">
+            <table class="table">
+              <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col" class="num">Bookings</th></tr></thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Add / edit flight -->
+<dialog id="flightDialog" aria-labelledby="flightDialogTitle">
+  <h2 id="flightDialogTitle">Add flight</h2>
+  <form id="flightForm" class="flight-form" novalidate>
+    <div class="field span-2"><label for="f-id">Flight number</label><input id="f-id" type="text" maxlength="6" placeholder="AC123" autocomplete="off"></div>
+    <div class="field"><label for="f-origin">From</label><select id="f-origin"><option value="">Choose</option></select></div>
+    <div class="field"><label for="f-dest">To</label><select id="f-dest"><option value="">Choose</option></select></div>
+    <div class="field span-2"><label for="f-date">Date</label><input id="f-date" type="date"></div>
+    <div class="field"><label for="f-depart">Departs (local)</label><input id="f-depart" type="time"></div>
+    <div class="field"><label for="f-arrive">Arrives (local)</label><input id="f-arrive" type="time"></div>
+    <div class="field"><label for="f-price">Price (CAD)</label><input id="f-price" type="number" min="1" step="1" inputmode="numeric" placeholder="249"></div>
+    <div class="field"><label for="f-capacity">Capacity</label><input id="f-capacity" type="number" min="1" step="1" inputmode="numeric" placeholder="150"></div>
+    <p class="fine" id="f-booked" hidden></p>
+    <div id="f-errors" class="form-error" role="alert" hidden></div>
+    <div class="dialog-actions span-2" style="grid-column:1/-1;margin-top:.5rem">
+      <button type="button" class="btn btn-ghost" id="flightCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="flightSubmit">Add flight</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm / review -->
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2>
+  <div class="dialog-body" id="confirmBody"></div>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost" id="confirmNo">Go back</button>
+    <button type="button" class="btn btn-primary" id="confirmYes">Confirm</button>
+  </div>
+</dialog>
+
+<script src="shared.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
